@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Início</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root{
+    --bg: #071322;
+    --bg-elev: #0B1D33;
+    --bg-card: #10233D;
+    --line: rgba(255,255,255,0.09);
+    --line-soft: rgba(255,255,255,0.05);
+    --ink: #E7EEF7;
+    --muted: #91A6BE;
+    --muted-2: #5C7591;
+    --blue: #4C8FC9;
+    --blue-deep: #1F4C79;
+  }
+
+  *{ box-sizing: border-box; }
+  html, body{ height: 100%; }
+
+  body{
+    margin:0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+
+  .bg-glow{
+    position: fixed; inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(650px 550px at 12% 8%, rgba(76,143,201,0.14), transparent 60%),
+      radial-gradient(700px 600px at 90% 88%, rgba(31,76,121,0.20), transparent 60%);
+    animation: drift 30s ease-in-out infinite alternate;
+  }
+  @keyframes drift{
+    from{ transform: translate3d(0,0,0) scale(1); }
+    to{ transform: translate3d(-1.5%, 1.5%, 0) scale(1.05); }
+  }
+  @media (prefers-reduced-motion: reduce){ .bg-glow{ animation: none; } }
+
+  .app{
+    position: relative;
+    z-index: 1;
+    display: flex;
+    height: 100vh;
+  }
+
+  /* SIDEBAR */
+  .sidebar{
+    width: 292px;
+    flex: none;
+    background: linear-gradient(180deg, rgba(11,29,51,0.85), rgba(7,19,34,0.92));
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-right: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    z-index: 20;
+  }
+
+  .sidebar-header{
+    padding: 26px 22px 16px;
+    border-bottom: 1px solid var(--line-soft);
+  }
+
+  .brand{
+    display:flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .brand .word{
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 21px;
+    letter-spacing: -0.01em;
+    background: linear-gradient(120deg, #BFE0FF, var(--blue) 60%, var(--blue-deep));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .brand .word em{
+    font-style: normal;
+    -webkit-text-fill-color: initial;
+    background: none;
+    color: var(--blue);
+  }
+
+  .brand .clock{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted-2);
+  }
+
+  .search-box{
+    display:flex;
+    align-items:center;
+    gap: 8px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 9px 12px;
+    transition: border-color .15s ease, background .15s ease;
+  }
+  .search-box:focus-within{
+    border-color: rgba(76,143,201,0.55);
+    background: rgba(255,255,255,0.05);
+  }
+  .search-box svg{ flex:none; color: var(--muted-2); }
+  .search-box input{
+    border:none; outline:none; background:transparent;
+    color: var(--ink); font-family: inherit; font-size: 13px; flex:1;
+  }
+  .search-box input::placeholder{ color: var(--muted-2); }
+
+  nav.nav{
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px;
+    position: relative;
+  }
+  nav.nav::-webkit-scrollbar{ width: 6px; }
+  nav.nav::-webkit-scrollbar-thumb{ background: rgba(255,255,255,0.08); border-radius: 3px; }
+
+  .nav-indicator{
+    position: absolute;
+    left: 8px;
+    width: calc(100% - 16px);
+    border-radius: 9px;
+    background: var(--sec-color, rgba(76,143,201,0.16));
+    box-shadow:
+      inset 0 0 0 1px var(--sec-color-line, rgba(76,143,201,0.4)),
+      0 4px 16px -4px var(--sec-color-line, rgba(76,143,201,0.3));
+    transition: transform .3s cubic-bezier(.2,.8,.2,1), height .3s cubic-bezier(.2,.8,.2,1), opacity .2s ease;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .section-group{ margin-bottom: 18px; position: relative; z-index: 1; animation: rise .35s ease both; }
+  @keyframes rise{ from{ opacity:0; transform: translateY(6px);} to{ opacity:1; transform: translateY(0);} }
+
+  .section-label{
+    display:flex;
+    align-items:center;
+    justify-content: space-between;
+    padding: 4px 10px 8px;
+  }
+
+  .section-label .dot{
+    width: 6px; height:6px; border-radius: 50%;
+    background: var(--sec-color-solid, var(--blue));
+    display:inline-block;
+    margin-right: 8px;
+    flex: none;
+  }
+
+  .section-label h2{
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 600;
+    color: var(--muted);
+    margin:0;
+    display:flex;
+    align-items:center;
+  }
+
+  .section-label .del-section{
+    opacity:0;
+    border:none; background:none; color: var(--muted-2);
+    cursor:pointer; font-size: 12px; padding: 2px 4px; border-radius: 5px;
+    transition: opacity .15s ease, color .15s ease;
+  }
+  .section-group:hover .del-section{ opacity: 1; }
+  .del-section:hover{ color: #D8695F; }
+
+  .link-item{
+    position: relative;
+    z-index: 1;
+    display:flex;
+    align-items:center;
+    gap: 10px;
+    padding: 9px 10px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-size: 13.5px;
+    color: var(--muted);
+    background: transparent;
+    border: none;
+    width: 100%;
+    text-align: left;
+    font-family: inherit;
+    transition: color .15s ease, transform .15s ease;
+  }
+  .link-item:hover{ color: var(--ink); transform: translateX(1px); }
+  .link-item.active{ color: var(--ink); font-weight: 500; }
+
+  .link-item img{
+    width: 15px; height: 15px; border-radius: 3px; flex: none;
+    background: rgba(255,255,255,0.06);
+  }
+  .link-item span{
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1;
+  }
+  .link-item .remove{
+    opacity:0;
+    border:none; background:none; color: var(--muted-2);
+    font-size: 12px; padding: 2px 5px; border-radius: 5px;
+    transition: opacity .15s ease, color .15s ease;
+  }
+  .link-item:hover .remove{ opacity: 1; }
+  .link-item .remove:hover{ color: #D8695F; }
+
+  .add-link-btn{
+    margin-top: 2px;
+    background: transparent;
+    border: none;
+    color: var(--muted-2);
+    font-size: 12.5px;
+    padding: 8px 10px;
+    cursor: pointer;
+    font-family: inherit;
+    display:flex; align-items:center; gap: 6px;
+    border-radius: 9px;
+    width: 100%;
+    text-align: left;
+    transition: color .15s ease, background .15s ease;
+  }
+  .add-link-btn:hover{ color: var(--blue); background: rgba(255,255,255,0.03); }
+
+  .sidebar-footer{
+    padding: 14px;
+    border-top: 1px solid var(--line-soft);
+  }
+  .add-section-btn{
+    width: 100%;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px dashed var(--line);
+    background: transparent;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all .15s ease;
+  }
+  .add-section-btn:hover{ border-color: var(--blue); color: var(--blue); }
+
+  .export-btn{
+    width: 100%;
+    padding: 9px;
+    margin-top: 8px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: rgba(255,255,255,0.02);
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 12.5px;
+    cursor: pointer;
+    display:flex; align-items:center; justify-content:center; gap: 7px;
+    transition: all .15s ease;
+  }
+  .export-btn:hover{ border-color: var(--blue); color: var(--ink); background: rgba(76,143,201,0.08); }
+  .export-btn svg{ flex: none; }
+
+  /* CONTENT */
+  .content{
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-width: 0;
+    padding: 22px 26px 26px;
+  }
+
+  .topbar{
+    display:flex;
+    align-items:center;
+    gap: 12px;
+    margin-bottom: 14px;
+    min-height: 34px;
+  }
+  .topbar.hidden{ visibility: hidden; }
+
+  .topbar .fav{ width: 18px; height: 18px; border-radius: 4px; flex:none; }
+  .topbar .title{
+    font-weight: 600; font-size: 14px; color: var(--ink);
+    white-space: nowrap; overflow:hidden; text-overflow: ellipsis;
+  }
+  .topbar .url{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    color: var(--muted-2);
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+    flex: 1;
+  }
+  .topbar .btn-icon{
+    flex: none;
+    border: 1px solid var(--line);
+    background: rgba(255,255,255,0.02);
+    color: var(--muted);
+    width: 30px; height: 30px;
+    border-radius: 8px;
+    display:flex; align-items:center; justify-content:center;
+    cursor: pointer;
+    transition: all .15s ease;
+  }
+  .topbar .btn-icon:hover{ color: var(--ink); border-color: rgba(255,255,255,0.2); }
+
+  .frame-wrap{
+    flex: 1;
+    border-radius: 16px;
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    box-shadow: var(--frame-glow, none);
+    overflow: hidden;
+    position: relative;
+    min-height: 0;
+    transition: box-shadow .3s ease;
+  }
+
+  #viewer{
+    width: 100%; height: 100%; border: none; background: #fff;
+  }
+
+  .empty-state{
+    position: absolute; inset: 0;
+    display:flex; flex-direction: column;
+    align-items:center; justify-content:center;
+    text-align:center;
+    padding: 40px;
+    background: radial-gradient(420px 320px at 50% 42%, rgba(76,143,201,0.08), transparent 70%);
+  }
+  .empty-state .glyph{
+    width: 72px; height: 72px;
+    margin-bottom: 24px;
+    animation: float 5s ease-in-out infinite;
+  }
+  @keyframes float{
+    0%, 100%{ transform: translateY(0); }
+    50%{ transform: translateY(-6px); }
+  }
+  @media (prefers-reduced-motion: reduce){ .empty-state .glyph{ animation: none; } }
+  .empty-state h2{
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 27px;
+    margin: 0 0 10px;
+    color: var(--ink);
+  }
+  .empty-state p{
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 0;
+    max-width: 320px;
+  }
+
+  /* MODAL */
+  .overlay{
+    position:fixed; inset:0;
+    background: rgba(3,9,17,.62);
+    backdrop-filter: blur(4px);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    z-index: 100;
+    padding: 20px;
+    opacity: 0;
+    transition: opacity .18s ease;
+  }
+  .overlay.open{ display:flex; opacity: 1; }
+  .overlay.open .modal{ transform: scale(1); opacity: 1; }
+
+  .modal{
+    background: linear-gradient(180deg, rgba(16,35,61,0.98), rgba(11,29,51,0.98));
+    border-radius: 16px;
+    padding: 26px;
+    width: 100%;
+    max-width: 340px;
+    border: 1px solid var(--line);
+    box-shadow: 0 24px 70px rgba(0,0,0,0.55);
+    transform: scale(0.95);
+    opacity: 0;
+    transition: transform .18s cubic-bezier(.2,.8,.2,1), opacity .18s ease;
+  }
+  .modal h3{
+    font-family:'Fraunces', serif;
+    font-weight:500;
+    margin: 0 0 18px;
+    font-size: 19px;
+  }
+  .field{ margin-bottom: 14px; }
+  .field label{
+    display:block; font-size: 11.5px; color: var(--muted);
+    margin-bottom: 5px; text-transform: uppercase; letter-spacing: .05em;
+  }
+  .field input{
+    width: 100%; padding: 9px 11px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    font-family: inherit; font-size: 14px;
+    background: rgba(255,255,255,0.03);
+    color: var(--ink); outline: none;
+    transition: border-color .15s ease;
+  }
+  .field input:focus{ border-color: var(--blue); }
+
+  .modal-actions{
+    display:flex; justify-content:flex-end; gap: 8px; margin-top: 20px;
+  }
+  .btn{
+    border:none; padding: 9px 18px; border-radius: 9px;
+    font-family: inherit; font-size: 13px; cursor: pointer;
+    transition: opacity .15s ease, background .15s ease, transform .15s ease, box-shadow .15s ease;
+  }
+  .btn.ghost{ background: transparent; color: var(--muted); }
+  .btn.ghost:hover{ color: var(--ink); }
+  .btn.primary{ background: linear-gradient(135deg, #6BAEDD, var(--blue)); color: #071322; font-weight: 600; }
+  .btn.primary:hover{ transform: translateY(-1px); box-shadow: 0 8px 20px -8px rgba(76,143,201,0.5); }
+
+  /* MOBILE */
+  .mobile-topbar{ display: none; }
+
+  @media (max-width: 760px){
+    .mobile-topbar{
+      display:flex; align-items:center; justify-content: space-between;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--line);
+      position: relative; z-index: 30;
+      background: var(--bg-elev);
+    }
+    .mobile-topbar .word{ font-family:'Fraunces',serif; font-weight:600; font-size:17px; }
+    .mobile-topbar button{
+      background: none; border: 1px solid var(--line); color: var(--ink);
+      width: 34px; height: 34px; border-radius: 8px; display:flex; align-items:center; justify-content:center;
+    }
+    .sidebar{
+      position: fixed; top: 0; left: 0; bottom: 0;
+      transform: translateX(-100%);
+      transition: transform .25s ease;
+      width: 82vw; max-width: 320px;
+    }
+    .sidebar.open{ transform: translateX(0); box-shadow: 20px 0 40px rgba(0,0,0,0.4); }
+    .content{ padding: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-glow"></div>
+
+<div class="mobile-topbar">
+  <img src="logo.png" alt="Logo" style="height: 26px; display: block;">
+  <button id="mobileToggle" aria-label="Abrir menu">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+  </button>
+</div>
+
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="brand">
+        <img src="logo.png" alt="Logo" style="height: 50px; display: block;">
+        <span class="clock" id="clock">12:08</span>
+      </div>
+      <form class="search-box" id="searchForm">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <input id="searchInput" type="text" placeholder="Pesquisar" autocomplete="off">
+      </form>
+    </div>
+
+    <nav class="nav" id="nav">
+      <div class="nav-indicator" id="navIndicator" style="opacity: 1; --sec-color: rgba(31,76,121,0.22); --sec-color-line: rgba(31,76,121,0.5); transform: translateY(272px); height: 47px;"></div>
+    <div class="section-group" style="--sec-color: rgba(31,76,121,0.22); --sec-color-line: rgba(31,76,121,0.5); --sec-color-solid: #1F4C79;"><div class="section-label"><h2><span class="dot" style="background:#1F4C79"></span>Projetos</h2><button class="del-section" data-remove-section="fba7ojj" title="Remover seção" type="button">✕</button></div><button type="button" class="link-item" data-link-id="pfo0bxs" data-section-color="1"><img src="https://www.google.com/s2/favicons?sz=64&amp;domain=sisa-imetro.vercel.app" alt=""><span>GRUPO 1</span><button class="remove" data-remove-link="pfo0bxs" data-section="fba7ojj" type="button">✕</button></button><button type="button" class="link-item" data-link-id="7i7lzyo" data-section-color="1"><img src="https://www.google.com/s2/favicons?sz=64&amp;domain=imetrovagas.vercel.app" alt=""><span>GRUPO 2</span><button class="remove" data-remove-link="7i7lzyo" data-section="fba7ojj" type="button">✕</button></button><button type="button" class="link-item" data-link-id="dmfwkba" data-section-color="1"><img src="https://www.google.com/s2/favicons?sz=64&amp;domain=delciomanuel.github.io" alt=""><span>GRUPO 3</span><button class="remove" data-remove-link="dmfwkba" data-section="fba7ojj" type="button">✕</button></button><button type="button" class="link-item" data-link-id="bu6uzyd" data-section-color="1"><img src="https://www.google.com/s2/favicons?sz=64&amp;domain=sge-imetro-api-jtcq.vercel.app" alt=""><span>GRUPO 4</span><button class="remove" data-remove-link="bu6uzyd" data-section="fba7ojj" type="button">✕</button></button><button type="button" class="link-item" data-link-id="pepct6u" data-section-color="1"><img src="https://www.google.com/s2/favicons?sz=64&amp;domain=imetrolabs.vercel.app" alt=""><span>GRUPO 5</span><button class="remove" data-remove-link="pepct6u" data-section="fba7ojj" type="button">✕</button></button><button type="button" class="link-item active" data-link-id="k7tuzwb" data-section-color="1"><img src="https://www.google.com/s2/favicons?sz=64&amp;domain=sdp.turango.app" alt=""><span>GRUPO 6</span><button class="remove" data-remove-link="k7tuzwb" data-section="fba7ojj" type="button">✕</button></button><button type="button" class="link-item" data-link-id="6atsj9t" data-section-color="1"><img src="https://www.google.com/s2/favicons?sz=64&amp;domain=projecto-inky.vercel.app" alt=""><span>GRUPO 7</span><button class="remove" data-remove-link="6atsj9t" data-section="fba7ojj" type="button">✕</button></button><button type="button" class="link-item" data-link-id="0zahg3k" data-section-color="1"><img src="https://www.google.com/s2/favicons?sz=64&amp;domain=gestao-de-solicitacoes-academicas.onrender.com" alt=""><span>GRUPO 9</span><button class="remove" data-remove-link="0zahg3k" data-section="fba7ojj" type="button">✕</button></button><button type="button" class="link-item" data-link-id="z6790pj" data-section-color="1"><img src="https://www.google.com/s2/favicons?sz=64&amp;domain=orbita-deploy.micaelacafaia123.workers.dev" alt=""><span>GRUPO 11</span><button class="remove" data-remove-link="z6790pj" data-section="fba7ojj" type="button">✕</button></button><button type="button" class="link-item" data-link-id="kugvk33" data-section-color="1"><img src="https://www.google.com/s2/favicons?sz=64&amp;domain=tfc-tau.vercel.app" alt=""><span>GRUPO 12</span><button class="remove" data-remove-link="kugvk33" data-section="fba7ojj" type="button">✕</button></button><button type="button" class="link-item" data-link-id="ygocqbl" data-section-color="1"><img src="https://www.google.com/s2/favicons?sz=64&amp;domain=imetro-event-gest.vercel.app" alt=""><span>GRUPO 10</span><button class="remove" data-remove-link="ygocqbl" data-section="fba7ojj" type="button">✕</button></button><button type="button" class="link-item" data-link-id="idaijnz" data-section-color="1"><img src="https://www.google.com/s2/favicons?sz=64&amp;domain=students-stats-module-for-artur-pau.vercel.app" alt=""><span>GRUPO 14</span><button class="remove" data-remove-link="idaijnz" data-section="fba7ojj" type="button">✕</button></button><button type="button" class="link-item" data-link-id="j6pdn08" data-section-color="1"><img src="https://www.google.com/s2/favicons?sz=64&amp;domain=sistema-academico-2lep.vercel.app" alt=""><span>MAMENGI</span><button class="remove" data-remove-link="j6pdn08" data-section="fba7ojj" type="button">✕</button></button><button type="button" class="link-item" data-link-id="k3gcg8m" data-section-color="1"><img src="https://www.google.com/s2/favicons?sz=64&amp;domain=imetro-school-system-frontend.vercel.app" alt=""><span>GRUPO 17</span><button class="remove" data-remove-link="k3gcg8m" data-section="fba7ojj" type="button">✕</button></button><button type="button" class="link-item" data-link-id="2tbc8hg" data-section-color="1"><img src="https://www.google.com/s2/favicons?sz=64&amp;domain=sisagestaodeusuarios.gamer.gd" alt=""><span>GRUPO 8</span><button class="remove" data-remove-link="2tbc8hg" data-section="fba7ojj" type="button">✕</button></button><button type="button" class="link-item" data-link-id="bcrluae" data-section-color="1"><img src="https://www.google.com/s2/favicons?sz=64&amp;domain=jose000oo.vercel.app" alt=""><span>GRUPO 15</span><button class="remove" data-remove-link="bcrluae" data-section="fba7ojj" type="button">✕</button></button><button type="button" class="link-item" data-link-id="8s9zdts" data-section-color="1"><img src="https://www.google.com/s2/favicons?sz=64&amp;domain=imetro-portal.vercel.app" alt=""><span>REGINA</span><button class="remove" data-remove-link="8s9zdts" data-section="fba7ojj" type="button">✕</button></button><button type="button" class="add-link-btn">+ adicionar link</button></div></nav>
+
+    <div class="sidebar-footer">
+      <button class="add-section-btn" id="addSectionBtn" type="button">+ nova seção</button>
+      <button class="export-btn" id="exportBtn" type="button" title="Baixa um home.html com os seus links já gravados dentro">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+        Baixar cópia
+      </button>
+    </div>
+  </aside>
+
+  <main class="content">
+    <div class="topbar" id="topbar">
+      <img class="fav" id="topbarFav" src="https://www.google.com/s2/favicons?sz=64&amp;domain=sdp.turango.app" alt="">
+      <span class="title" id="topbarTitle">GRUPO 6</span>
+      <span class="url" id="topbarUrl">https://sdp.turango.app</span>
+      <button class="btn-icon" id="refreshBtn" title="Recarregar" type="button">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6"></path><path d="M1 20v-6h6"></path><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+      </button>
+      <button class="btn-icon" id="openBtn" title="Abrir em nova guia" type="button">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+      </button>
+    </div>
+
+    <div class="frame-wrap" id="frameWrap" style="--frame-glow: 0 0 0 1px rgba(31,76,121,0.5), 0 20px 60px -20px rgba(31,76,121,0.22);">
+      <div class="empty-state" id="emptyState" style="display: none;">
+        <svg class="glyph" viewBox="0 0 64 64" fill="none">
+          <circle cx="32" cy="32" r="30" stroke="#4C8FC9" stroke-width="1.2" opacity="0.5"></circle>
+          <circle cx="32" cy="32" r="20" stroke="#1F4C79" stroke-width="1.2" opacity="0.6"></circle>
+          <circle cx="32" cy="32" r="4" fill="#4C8FC9"></circle>
+        </svg>
+        <h2>Selecione uma página</h2>
+        <p>Escolha um link no menu ao lado para abrir o projeto de um colega aqui. Se a página bloquear exibição incorporada, use o ícone de abrir em nova guia.</p>
+      </div>
+      <iframe id="viewer" src="https://sdp.turango.app"></iframe>
+    </div>
+  </main>
+</div>
+
+<div class="overlay" id="linkOverlay">
+  <div class="modal">
+    <h3>Adicionar link</h3>
+    <div class="field">
+      <label for="linkName">Nome</label>
+      <input id="linkName" type="text" placeholder="ex.: Gmail">
+    </div>
+    <div class="field">
+      <label for="linkUrl">Endereço</label>
+      <input id="linkUrl" type="text" placeholder="ex.: gmail.com">
+    </div>
+    <div class="modal-actions">
+      <button class="btn ghost" id="linkCancel" type="button">Cancelar</button>
+      <button class="btn primary" id="linkSave" type="button">Adicionar</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="sectionOverlay">
+  <div class="modal">
+    <h3>Nova seção</h3>
+    <div class="field">
+      <label for="sectionName">Título</label>
+      <input id="sectionName" type="text" placeholder="ex.: Trabalho">
+    </div>
+    <div class="modal-actions">
+      <button class="btn ghost" id="sectionCancel" type="button">Cancelar</button>
+      <button class="btn primary" id="sectionSave" type="button">Criar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var STORAGE_KEY = 'homepage-data-v3';
+
+  var PALETTE = [
+    { solid: '#4C8FC9', soft: 'rgba(76,143,201,0.16)', line: 'rgba(76,143,201,0.4)' },
+    { solid: '#1F4C79', soft: 'rgba(31,76,121,0.22)', line: 'rgba(31,76,121,0.5)' },
+    { solid: '#6FA8D4', soft: 'rgba(111,168,212,0.16)', line: 'rgba(111,168,212,0.4)' },
+    { solid: '#2E6DA4', soft: 'rgba(46,109,164,0.18)', line: 'rgba(46,109,164,0.45)' },
+    { solid: '#16324F', soft: 'rgba(22,50,79,0.28)', line: 'rgba(22,50,79,0.6)' }
+  ];
+
+  var DEFAULT_DATA = {"sections":[{"id":"fba7ojj","title":"Projetos","colorIdx":1,"links":[{"id":"pfo0bxs","name":"GRUPO 1","url":"https://sisa-imetro.vercel.app"},{"id":"7i7lzyo","name":"GRUPO 2","url":"https://imetrovagas.vercel.app/"},{"id":"dmfwkba","name":"GRUPO 3","url":"Https://delciomanuel.github.io/escolher_delegado"},{"id":"bu6uzyd","name":"GRUPO 4","url":"https://sge-imetro-api-jtcq.vercel.app/login"},{"id":"pepct6u","name":"GRUPO 5","url":"https://imetrolabs.vercel.app/"},{"id":"k7tuzwb","name":"GRUPO 6","url":"https://sdp.turango.app"},{"id":"6atsj9t","name":"GRUPO 7","url":"https://projecto-inky.vercel.app/"},{"id":"0zahg3k","name":"GRUPO 9","url":"https://gestao-de-solicitacoes-academicas.onrender.com/login"},{"id":"z6790pj","name":"GRUPO 11","url":"https://orbita-deploy.micaelacafaia123.workers.dev/"},{"id":"kugvk33","name":"GRUPO 12","url":"https://tfc-tau.vercel.app"},{"id":"ygocqbl","name":"GRUPO 10","url":"https://imetro-event-gest.vercel.app"},{"id":"idaijnz","name":"GRUPO 14","url":"https://students-stats-module-for-artur-pau.vercel.app"},{"id":"j6pdn08","name":"MAMENGI","url":"https://sistema-academico-2lep.vercel.app/login"},{"id":"k3gcg8m","name":"GRUPO 17","url":"https://imetro-school-system-frontend.vercel.app/"},{"id":"2tbc8hg","name":"GRUPO 8","url":"http://sisagestaodeusuarios.gamer.gd/sisa_prototype/login.php"},{"id":"bcrluae","name":"GRUPO 15","url":"https://jose000oo.vercel.app/"},{"id":"8s9zdts","name":"REGINA","url":"https://imetro-portal.vercel.app"}]}]};
+
+  var data = null;
+  var pendingSectionId = null;
+  var activeLinkId = null;
+
+  var navEl = document.getElementById('nav');
+  var navIndicator = document.getElementById('navIndicator');
+  var frameWrap = document.getElementById('frameWrap');
+  var viewer = document.getElementById('viewer');
+  var emptyState = document.getElementById('emptyState');
+  var topbar = document.getElementById('topbar');
+
+  function uid(){ return Math.random().toString(36).slice(2, 9); }
+
+  function normalizeUrl(raw){
+    var v = raw.trim();
+    if(!/^https?:\/\//i.test(v)) v = 'https://' + v;
+    return v;
+  }
+
+  function faviconFor(url){
+    try{
+      var host = new URL(url).hostname;
+      return 'https://www.google.com/s2/favicons?sz=64&domain=' + host;
+    }catch(e){ return ''; }
+  }
+
+  function deepClone(obj){ return JSON.parse(JSON.stringify(obj)); }
+
+  function loadData(){
+    return Promise.resolve().then(function(){
+      if(window.storage && window.storage.get){
+        return window.storage.get(STORAGE_KEY, false).then(function(res){
+          data = res ? JSON.parse(res.value) : deepClone(DEFAULT_DATA);
+        }).catch(function(){
+          data = deepClone(DEFAULT_DATA);
+        });
+      } else {
+        try{
+          var raw = localStorage.getItem(STORAGE_KEY);
+          data = raw ? JSON.parse(raw) : deepClone(DEFAULT_DATA);
+        }catch(e){
+          data = deepClone(DEFAULT_DATA);
+        }
+      }
+    });
+  }
+
+  function saveData(){
+    if(window.storage && window.storage.set){
+      window.storage.set(STORAGE_KEY, JSON.stringify(data), false).catch(function(e){
+        console.error('Falha ao salvar', e);
+      });
+    } else {
+      try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+      catch(e){ console.error('Falha ao salvar', e); }
+    }
+  }
+
+  function colorFor(section){
+    return PALETTE[section.colorIdx % PALETTE.length];
+  }
+
+  function escapeHtml(str){
+    var d = document.createElement('div');
+    d.textContent = str;
+    return d.innerHTML;
+  }
+
+  function render(){
+    var groups = navEl.querySelectorAll('.section-group');
+    for(var i=0; i<groups.length; i++){ groups[i].remove(); }
+
+    data.sections.forEach(function(section){
+      var col = colorFor(section);
+      var group = document.createElement('div');
+      group.className = 'section-group';
+      group.style.setProperty('--sec-color', col.soft);
+      group.style.setProperty('--sec-color-line', col.line);
+      group.style.setProperty('--sec-color-solid', col.solid);
+
+      var label = document.createElement('div');
+      label.className = 'section-label';
+      label.innerHTML =
+        '<h2><span class="dot" style="background:' + col.solid + '"></span>' + escapeHtml(section.title) + '</h2>' +
+        '<button class="del-section" data-remove-section="' + section.id + '" title="Remover seção" type="button">\u2715</button>';
+      group.appendChild(label);
+
+      section.links.forEach(function(link){
+        var item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'link-item' + (link.id === activeLinkId ? ' active' : '');
+        item.dataset.linkId = link.id;
+        item.dataset.sectionColor = section.colorIdx;
+        item.innerHTML =
+          '<img src="' + faviconFor(link.url) + '" alt="">' +
+          '<span>' + escapeHtml(link.name) + '</span>' +
+          '<button class="remove" data-remove-link="' + link.id + '" data-section="' + section.id + '" type="button">\u2715</button>';
+        item.addEventListener('click', function(ev){
+          if(ev.target.closest('[data-remove-link]')) return;
+          openLink(link, section);
+        });
+        group.appendChild(item);
+      });
+
+      var addBtn = document.createElement('button');
+      addBtn.type = 'button';
+      addBtn.className = 'add-link-btn';
+      addBtn.textContent = '+ adicionar link';
+      addBtn.addEventListener('click', function(){ openLinkModal(section.id); });
+      group.appendChild(addBtn);
+
+      navEl.appendChild(group);
+    });
+
+    var delSectionBtns = navEl.querySelectorAll('[data-remove-section]');
+    for(var j=0; j<delSectionBtns.length; j++){
+      delSectionBtns[j].addEventListener('click', function(ev){
+        ev.stopPropagation();
+        var id = ev.currentTarget.getAttribute('data-remove-section');
+        data.sections = data.sections.filter(function(s){ return s.id !== id; });
+        saveData(); render();
+      });
+    }
+    var delLinkBtns = navEl.querySelectorAll('[data-remove-link]');
+    for(var k=0; k<delLinkBtns.length; k++){
+      delLinkBtns[k].addEventListener('click', function(ev){
+        ev.stopPropagation();
+        var linkId = ev.currentTarget.getAttribute('data-remove-link');
+        var sectionId = ev.currentTarget.getAttribute('data-section');
+        var section = data.sections.find(function(s){ return s.id === sectionId; });
+        if(section){
+          section.links = section.links.filter(function(l){ return l.id !== linkId; });
+          if(activeLinkId === linkId){ activeLinkId = null; showEmpty(); }
+          saveData(); render();
+        }
+      });
+    }
+
+    positionIndicator();
+  }
+
+  function positionIndicator(){
+    if(!activeLinkId){ navIndicator.style.opacity = 0; return; }
+    var activeEl = navEl.querySelector('.link-item[data-link-id="' + activeLinkId + '"]');
+    if(!activeEl){ navIndicator.style.opacity = 0; return; }
+    var col = PALETTE[activeEl.dataset.sectionColor % PALETTE.length];
+    navIndicator.style.setProperty('--sec-color', col.soft);
+    navIndicator.style.setProperty('--sec-color-line', col.line);
+    navIndicator.style.opacity = 1;
+    navIndicator.style.transform = 'translateY(' + activeEl.offsetTop + 'px)';
+    navIndicator.style.height = activeEl.offsetHeight + 'px';
+  }
+
+  function openLink(link, section){
+    activeLinkId = link.id;
+    var col = colorFor(section);
+    frameWrap.style.setProperty('--frame-glow', '0 0 0 1px ' + col.line + ', 0 20px 60px -20px ' + col.soft);
+    emptyState.style.display = 'none';
+    viewer.hidden = false;
+    viewer.src = link.url;
+
+    topbar.classList.remove('hidden');
+    document.getElementById('topbarFav').src = faviconFor(link.url);
+    document.getElementById('topbarTitle').textContent = link.name;
+    document.getElementById('topbarUrl').textContent = link.url;
+    document.getElementById('openBtn').onclick = function(){ window.open(link.url, '_blank'); };
+    document.getElementById('refreshBtn').onclick = function(){ viewer.src = link.url; };
+
+    render();
+    closeMobileSidebar();
+  }
+
+  function showEmpty(){
+    emptyState.style.display = 'flex';
+    viewer.hidden = true;
+    viewer.src = 'about:blank';
+    topbar.classList.add('hidden');
+    frameWrap.style.setProperty('--frame-glow', 'none');
+  }
+
+  function updateClock(){
+    var now = new Date();
+    var timeFmt = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    document.getElementById('clock').textContent = timeFmt.format(now);
+  }
+  updateClock();
+  setInterval(updateClock, 30000);
+
+  document.getElementById('searchForm').addEventListener('submit', function(ev){
+    ev.preventDefault();
+    var q = document.getElementById('searchInput').value.trim();
+    if(!q) return;
+    var looksLikeUrl = /^(https?:\/\/)?([\w-]+\.)+[a-z]{2,}(\/.*)?$/i.test(q) && q.indexOf(' ') === -1;
+    var target = looksLikeUrl ? normalizeUrl(q) : 'https://www.google.com/search?q=' + encodeURIComponent(q);
+    activeLinkId = null;
+    emptyState.style.display = 'none';
+    viewer.hidden = false;
+    viewer.src = target;
+    topbar.classList.remove('hidden');
+    document.getElementById('topbarFav').src = faviconFor(target);
+    document.getElementById('topbarTitle').textContent = looksLikeUrl ? target.replace(/^https?:\/\//,'') : ('Busca: ' + q);
+    document.getElementById('topbarUrl').textContent = target;
+    document.getElementById('openBtn').onclick = function(){ window.open(target, '_blank'); };
+    document.getElementById('refreshBtn').onclick = function(){ viewer.src = target; };
+    frameWrap.style.setProperty('--frame-glow', 'none');
+    render();
+    document.getElementById('searchInput').value = '';
+    closeMobileSidebar();
+  });
+
+  var linkOverlay = document.getElementById('linkOverlay');
+  function openLinkModal(sectionId){
+    pendingSectionId = sectionId;
+    document.getElementById('linkName').value = '';
+    document.getElementById('linkUrl').value = '';
+    linkOverlay.classList.add('open');
+    document.getElementById('linkName').focus();
+  }
+  function closeLinkModal(){ linkOverlay.classList.remove('open'); pendingSectionId = null; }
+  document.getElementById('linkCancel').addEventListener('click', closeLinkModal);
+  linkOverlay.addEventListener('click', function(ev){ if(ev.target === linkOverlay) closeLinkModal(); });
+  document.getElementById('linkSave').addEventListener('click', function(){
+    var name = document.getElementById('linkName').value.trim();
+    var urlRaw = document.getElementById('linkUrl').value.trim();
+    if(!name || !urlRaw) return;
+    var section = data.sections.find(function(s){ return s.id === pendingSectionId; });
+    if(!section) return;
+    section.links.push({ id: uid(), name: name, url: normalizeUrl(urlRaw) });
+    saveData(); render(); closeLinkModal();
+  });
+
+  var sectionOverlay = document.getElementById('sectionOverlay');
+  function openSectionModal(){
+    document.getElementById('sectionName').value = '';
+    sectionOverlay.classList.add('open');
+    document.getElementById('sectionName').focus();
+  }
+  function closeSectionModal(){ sectionOverlay.classList.remove('open'); }
+  document.getElementById('addSectionBtn').addEventListener('click', openSectionModal);
+  document.getElementById('sectionCancel').addEventListener('click', closeSectionModal);
+  sectionOverlay.addEventListener('click', function(ev){ if(ev.target === sectionOverlay) closeSectionModal(); });
+  document.getElementById('sectionSave').addEventListener('click', function(){
+    var title = document.getElementById('sectionName').value.trim();
+    if(!title) return;
+    var nextIdx = data.sections.length % PALETTE.length;
+    data.sections.push({ id: uid(), title: title, colorIdx: nextIdx, links: [] });
+    saveData(); render(); closeSectionModal();
+  });
+
+  document.getElementById('linkUrl').addEventListener('keydown', function(ev){ if(ev.key === 'Enter') document.getElementById('linkSave').click(); });
+  document.getElementById('sectionName').addEventListener('keydown', function(ev){ if(ev.key === 'Enter') document.getElementById('sectionSave').click(); });
+
+  document.getElementById('exportBtn').addEventListener('click', function(){
+    try{
+      var fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      var newDefault = 'var DEFAULT_DATA = ' + JSON.stringify({ sections: data.sections }) + ';';
+      fullHtml = fullHtml.replace(/var DEFAULT_DATA = \{[\s\S]*?\};/, newDefault);
+
+      var blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'home.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+    }catch(e){
+      console.error('Falha ao exportar', e);
+      alert('Não foi possível gerar o arquivo. Tente novamente.');
+    }
+  });
+
+  var sidebar = document.getElementById('sidebar');
+  document.getElementById('mobileToggle').addEventListener('click', function(){ sidebar.classList.toggle('open'); });
+  function closeMobileSidebar(){ sidebar.classList.remove('open'); }
+
+  window.addEventListener('resize', positionIndicator);
+
+  loadData().then(function(){
+    render();
+    showEmpty();
+  });
+})();
+</script>
+
+</body></html>
